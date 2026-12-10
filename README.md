@@ -3,11 +3,10 @@
 <p align="center"><strong>Your character. Your presets.</strong><br>
 <em>Save, load, and share your looks. Supports ACU preset files.</em></p>
 
-<p align="center">If you enjoy my mods, you can support my work through Ko-fi or PayPal.</p>
+<p align="center">If you enjoy my mods, you can support my work through Ko-fi.</p>
 
 <p align="center">
   <a href="https://ko-fi.com/A3G129JCLF"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
-  <a href="https://www.paypal.com/ncp/payment/7ZKG8YG6GCERC"><img src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&amp;logo=paypal&amp;logoColor=white" alt="Support via PayPal" height="30"></a>
 </p>
 
 <p align="center">
