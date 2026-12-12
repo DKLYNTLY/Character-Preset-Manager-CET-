@@ -140,6 +140,9 @@ public class PresetPanel extends inkCustomController {
   private let locationButton: ref<PanelButton>;
   private let saveAction: ref<PanelButton>;
   private let trashAction: ref<PanelButton>;
+  private let updateAction: ref<PanelButton>;
+  private let renameAction: ref<PanelButton>;
+  private let updateArmed: Bool;
   private let undoAction: ref<PanelButton>;
   private let listButtons: array<ref<PanelButton>>;
   private let actionButtons: array<ref<PanelButton>>;
@@ -154,7 +157,15 @@ public class PresetPanel extends inkCustomController {
   private let selectedInfoValue: String;
   private let selectedSaveLocation: String;
   private let presetNameValue: String;
+  private let overwriteArmed: Bool;
   private let scrollOffset: Int32;
+  private let scrollTrack: ref<inkRectangle>;
+  private let scrollThumb: ref<inkRectangle>;
+  private let scrollDragging: Bool;
+  private let scrollGrabY: Float;
+  private let compact: Bool;
+  private let compactAction: ref<PanelButton>;
+  private let pickerOpen: Bool;
   private let busy: Bool;
   private let mode: Int32;
   private let recoveryAvailable: Bool;
@@ -166,6 +177,7 @@ public class PresetPanel extends inkCustomController {
     root.SetAnchorPoint(new Vector2(0.0, 0.0));
     root.SetMargin(new inkMargin(32.0, 220.0, 0.0, 0.0));
     root.SetSize(730.0, 1540.0);
+    root.SetRenderTransformPivot(0.0, 0.0);
     root.SetInteractive(true);
     root.SetSupportFocus(true);
     this.AddSurface(root, 18.0, -20.0, 688.0, 1560.0);
@@ -177,11 +189,13 @@ public class PresetPanel extends inkCustomController {
     title.SetTintColor(HDRColor(0.22, 0.92, 1.0, 1.0));
     title.Reparent(root);
 
-    let advancedText: ref<inkText> = this.MakeText("Choose a preset to load it. Open the advanced manager for folders or details.", 29, 34.0, 48.0, 654.0, 58.0);
-    advancedText.SetWrapping(true, 644.0);
+    let advancedText: ref<inkText> = this.MakeText("Choose a preset to load it. Open the advanced manager for folders or details.", 29, 34.0, 48.0, 472.0, 58.0);
+    advancedText.SetWrapping(true, 462.0);
     advancedText.SetHorizontalAlignment(textHorizontalAlignment.Center);
     advancedText.SetTintColor(HDRColor(1.0, 1.0, 1.0, 1.0));
     advancedText.Reparent(root);
+    this.compactAction = this.AddAction(root, "COMPACT", 534.0, 48.0, n"OnToggleCompact");
+    this.compactAction.SetWidth(154.0);
     this.AddDivider(root, 122.0);
 
     this.search = HubTextInput.Create();
@@ -201,7 +215,7 @@ public class PresetPanel extends inkCustomController {
     while index < 9 {
       let listButton: ref<PanelButton> = PanelButton.Create("");
       listButton.SetPosition(34.0, 248.0 + Cast<Float>(index) * 54.0);
-      listButton.SetWidth(654.0);
+      listButton.SetWidth(622.0);
       listButton.RegisterToCallback(n"OnBtnClick", this, n"OnListClick");
       listButton.GetRootWidget().RegisterToCallback(n"OnAxis", this, n"OnPanelScroll");
       listButton.GetRootWidget().RegisterToCallback(n"OnRelative", this, n"OnPanelScroll");
@@ -209,6 +223,20 @@ public class PresetPanel extends inkCustomController {
       ArrayPush(this.listButtons, listButton);
       index += 1;
     };
+    this.scrollTrack = new inkRectangle();
+    this.scrollTrack.SetSize(24.0, 484.0);
+    this.scrollTrack.SetMargin(new inkMargin(664.0, 248.0, 0.0, 0.0));
+    this.scrollTrack.SetTintColor(HDRColor(0.22, 0.08, 0.09, 1.0));
+    this.scrollTrack.SetInteractive(true);
+    this.scrollTrack.SetVisible(false);
+    this.scrollTrack.Reparent(root);
+    this.scrollTrack.RegisterToCallback(n"OnPress", this, n"OnScrollPress");
+    this.scrollTrack.RegisterToCallback(n"OnAxis", this, n"OnPanelScroll");
+    this.scrollThumb = new inkRectangle();
+    this.scrollThumb.SetTintColor(HDRColor(0.22, 0.92, 1.0, 1.0));
+    this.scrollThumb.SetInteractive(false);
+    this.scrollThumb.SetVisible(false);
+    this.scrollThumb.Reparent(root);
     this.AddDivider(root, 742.0);
     this.selectedInfo = this.MakeText("SELECTED PRESET - NONE", 27, 34.0, 754.0, 654.0, 54.0);
     this.selectedInfo.SetWrapping(true, 644.0);
@@ -239,15 +267,19 @@ public class PresetPanel extends inkCustomController {
     this.presetName.RegisterToCallback(n"OnInput", this, n"OnPresetNameChanged");
     this.presetName.Reparent(root, this.GetGameController());
     this.saveAction = this.AddAction(root, "SAVE PRESET", 34.0, 1174.0, n"OnSave");
-    this.saveAction.SetWidth(654.0);
+    this.saveAction.SetWidth(323.0);
+    this.updateAction = this.AddAction(root, "UPDATE SELECTED", 365.0, 1174.0, n"OnUpdateSelected");
+    this.updateAction.SetWidth(323.0);
     this.locationButton = this.AddAction(root, "SAVE LOCATION: ALL PRESETS", 34.0, 1232.0, n"OnSaveLocation");
     this.locationButton.SetWidth(654.0);
     this.locationButton.SetStyle(3);
     this.undoAction = this.AddAction(root, "UNDO LAST LOAD", 34.0, 1290.0, n"OnRestorePrevious");
     this.undoAction.SetWidth(654.0);
     this.undoAction.SetStyle(4);
-    this.trashAction = this.AddAction(root, "MOVE PRESET TO TRASH", 34.0, 1348.0, n"OnMoveToTrash");
-    this.trashAction.SetWidth(654.0);
+    this.renameAction = this.AddAction(root, "RENAME SELECTED", 34.0, 1348.0, n"OnRenameSelected");
+    this.renameAction.SetWidth(323.0);
+    this.trashAction = this.AddAction(root, "MOVE TO TRASH", 365.0, 1348.0, n"OnMoveToTrash");
+    this.trashAction.SetWidth(323.0);
     this.trashAction.SetStyle(2);
     this.randomizeAction = this.AddAction(root, "RANDOMIZE", 34.0, 1406.0, n"OnRandomizeAppearance");
     this.randomizeAction.SetWidth(323.0);
@@ -263,6 +295,7 @@ public class PresetPanel extends inkCustomController {
 
   protected cb func OnInitialize() -> Bool {
     this.RegisterToGlobalInputCallback(n"OnPostOnRelease", this, n"OnGlobalRelease");
+    this.RegisterToGlobalInputCallback(n"OnPostOnRelative", this, n"OnScrollDrag");
     if IsDefined(this.bridge) {
       this.bridge.RegisterPanel(this);
       this.bridge.Request("open", "");
@@ -272,6 +305,7 @@ public class PresetPanel extends inkCustomController {
   }
   protected cb func OnUninitialize() -> Bool {
     this.UnregisterFromGlobalInputCallback(n"OnPostOnRelease", this, n"OnGlobalRelease");
+    this.UnregisterFromGlobalInputCallback(n"OnPostOnRelative", this, n"OnScrollDrag");
     if IsDefined(this.bridge) { this.bridge.UnregisterPanel(this); };
     return true;
   }
@@ -429,7 +463,7 @@ public class PresetPanel extends inkCustomController {
           } else {
             if Equals(this.rowKinds[absolute], "PRESET") {
               let clickedName: String = this.rowValues[absolute];
-              this.trashAction.SetText("MOVE PRESET TO TRASH");
+              this.trashAction.SetText("MOVE TO TRASH");
               this.selectedName = clickedName;
               this.SetStatus(clickedName + " loading started.", false);
               this.UpdateRows();
@@ -444,9 +478,16 @@ public class PresetPanel extends inkCustomController {
     };
     return false;
   }
+  private func SetOverwriteArmed(armed: Bool) -> Void {
+    this.overwriteArmed = armed;
+    this.saveAction.SetText(armed ? "CONFIRM OVERWRITE" : "SAVE PRESET");
+  }
+
   protected cb func OnSave(widget: wref<inkWidget>) -> Bool {
-    this.presetNameValue = this.presetName.GetText();
-    this.bridge.Request("save", this.presetNameValue);
+    let currentValue = this.presetName.GetText();
+    let confirm = this.overwriteArmed && Equals(currentValue, this.presetNameValue);
+    this.presetNameValue = currentValue;
+    this.bridge.Request(confirm ? "confirm_overwrite" : "save", currentValue);
     this.ReleaseButtonFocus();
     return true;
   }
@@ -454,9 +495,30 @@ public class PresetPanel extends inkCustomController {
     let currentValue: String = this.presetName.GetText();
     if Equals(currentValue, this.presetNameValue) { return true; };
     this.presetNameValue = currentValue;
-    this.saveAction.SetText("SAVE PRESET");
+    this.SetOverwriteArmed(false);
+    this.SetUpdateArmed(false);
     this.saveAction.SetStyle(StrLen(currentValue) > 0 ? 4 : 1);
     this.bridge.Request("cancel_save_confirmation", "");
+    return true;
+  }
+  private func SetUpdateArmed(armed: Bool) -> Void {
+    this.updateArmed = armed;
+    this.updateAction.SetText(armed ? "CONFIRM UPDATE" : "UPDATE SELECTED");
+    this.updateAction.SetStyle(armed ? 4 : 1);
+  }
+  protected cb func OnUpdateSelected(widget: wref<inkWidget>) -> Bool {
+    this.bridge.Request("update_selected", "");
+    this.ReleaseButtonFocus();
+    return true;
+  }
+  protected cb func OnRenameSelected(widget: wref<inkWidget>) -> Bool {
+    let newName: String = this.presetName.GetText();
+    if StrLen(newName) == 0 {
+      this.SetStatus("Type the new name in the preset name box, then select Rename Selected.", false);
+    } else {
+      this.bridge.Request("rename", newName);
+    };
+    this.ReleaseButtonFocus();
     return true;
   }
   protected cb func OnMoveToTrash(widget: wref<inkWidget>) -> Bool { this.bridge.Request("delete", ""); this.ReleaseButtonFocus(); return true; }
@@ -481,6 +543,8 @@ public class PresetPanel extends inkCustomController {
   private func UpdateActionAvailability() -> Void {
     this.saveAction.SetDisabled(this.busy || this.mode != 0);
     this.trashAction.SetDisabled(this.busy || this.mode != 0 || StrLen(this.selectedName) == 0);
+    this.updateAction.SetDisabled(this.busy || this.mode != 0 || StrLen(this.selectedName) == 0);
+    this.renameAction.SetDisabled(this.busy || this.mode != 0 || StrLen(this.selectedName) == 0);
     this.undoAction.SetDisabled(this.busy || this.mode != 0 || !this.recoveryAvailable);
     this.refreshAction.SetDisabled(this.busy);
     this.locationButton.SetDisabled(this.busy);
@@ -490,15 +554,78 @@ public class PresetPanel extends inkCustomController {
   protected cb func OnSaveLocation(widget: wref<inkWidget>) -> Bool {
     this.mode = this.mode == 1 ? 0 : 1;
     this.scrollOffset = 0;
-    this.saveAction.SetText("SAVE PRESET");
-    this.trashAction.SetText("MOVE PRESET TO TRASH");
+    this.SetOverwriteArmed(false);
+    this.trashAction.SetText("MOVE TO TRASH");
     this.UpdateMode();
     this.UpdateRows();
     this.ReleaseButtonFocus();
     return true;
   }
 
+  protected cb func OnToggleCompact(widget: wref<inkWidget>) -> Bool {
+    this.ApplyCompact(!this.compact);
+    this.bridge.Request("set_compact", this.compact ? "1" : "0");
+    this.ReleaseButtonFocus();
+    return true;
+  }
+  private func ApplyCompact(compact: Bool) -> Void {
+    this.compact = compact;
+    let scale: Float = compact ? 0.76 : 1.0;
+    this.GetRootWidget().SetScale(new Vector2(scale, scale));
+    this.compactAction.SetText(compact ? "EXPAND" : "COMPACT");
+  }
+
+  public func SetColorPickerOpen(open: Bool) -> Void {
+    if Equals(this.pickerOpen, open) { return; };
+    this.pickerOpen = open;
+    this.scrollDragging = false;
+    if open { this.ReleaseButtonFocus(); };
+    this.GetRootWidget().SetVisible(!open);
+  }
+
+  private func ScrollMaximum() -> Int32 {
+    let count: Int32 = ArraySize(this.rowKinds);
+    if this.mode == 1 { count = ArraySize(this.saveLocations); };
+    if this.mode == 2 { count = ArraySize(this.historyIndexes); };
+    return Max(0, count - ArraySize(this.listButtons));
+  }
+
+  private func ScrollThumbHeight(maximum: Int32) -> Float {
+    let rows: Float = Cast<Float>(ArraySize(this.listButtons));
+    return MaxF(30.0, 484.0 * rows / (rows + Cast<Float>(maximum)));
+  }
+
+  private func SetScrollFromPointer(y: Float) -> Void {
+    let maximum = this.ScrollMaximum();
+    if maximum <= 0 { return; };
+    let travel = 484.0 - this.ScrollThumbHeight(maximum);
+    let progress = ClampF((y - this.scrollGrabY) / travel, 0.0, 1.0);
+    this.scrollOffset = RoundF(progress * Cast<Float>(maximum));
+    this.UpdateRows();
+  }
+
+  protected cb func OnScrollPress(evt: ref<inkPointerEvent>) -> Bool {
+    let maximum = this.ScrollMaximum();
+    if this.pickerOpen || this.busy || maximum <= 0 || !evt.IsAction(n"click") { return false; };
+    let y = WidgetUtils.GlobalToLocal(this.scrollTrack, evt.GetScreenSpacePosition()).Y;
+    let height = this.ScrollThumbHeight(maximum);
+    let top = (484.0 - height) * Cast<Float>(this.scrollOffset) / Cast<Float>(maximum);
+    this.scrollGrabY = y >= top && y <= top + height ? y - top : height * 0.5;
+    this.scrollDragging = true;
+    this.SetScrollFromPointer(y);
+    evt.Handle();
+    return true;
+  }
+
+  protected cb func OnScrollDrag(evt: ref<inkPointerEvent>) -> Bool {
+    if !this.scrollDragging || this.pickerOpen || this.busy { return false; };
+    let y = WidgetUtils.GlobalToLocal(this.scrollTrack, evt.GetScreenSpacePosition()).Y;
+    this.SetScrollFromPointer(y);
+    return true;
+  }
+
   protected cb func OnPanelScroll(evt: ref<inkPointerEvent>) -> Bool {
+    if this.pickerOpen || this.busy { return false; };
     if (evt.IsAction(n"mouse_wheel") || evt.IsAction(n"right_stick_y"))
         && evt.GetAxisData() != 0.0 {
       this.ScrollBy(evt.GetAxisData() > 0.0 ? -3 : 3);
@@ -507,7 +634,12 @@ public class PresetPanel extends inkCustomController {
     return false;
   }
   protected cb func OnGlobalRelease(evt: ref<inkPointerEvent>) -> Bool {
-    if !this.IsPanelWidget(evt.GetTarget()) { return false; };
+    if this.scrollDragging && evt.IsAction(n"click") {
+      this.scrollDragging = false;
+      evt.Handle();
+      return true;
+    };
+    if this.pickerOpen || this.busy || !this.IsPanelWidget(evt.GetTarget()) { return false; };
     if evt.IsAction(n"navigate_down") {
       this.ScrollBy(1);
       evt.Handle();
@@ -528,11 +660,7 @@ public class PresetPanel extends inkCustomController {
     return false;
   }
   private func ScrollBy(amount: Int32) -> Void {
-    let count: Int32 = ArraySize(this.rowKinds);
-    if this.mode == 1 { count = ArraySize(this.saveLocations); };
-    if this.mode == 2 { count = ArraySize(this.historyIndexes); };
-    let maximum: Int32 = Max(0, count - 9);
-    this.scrollOffset = Max(0, Min(maximum, this.scrollOffset + amount));
+    this.scrollOffset = Max(0, Min(this.ScrollMaximum(), this.scrollOffset + amount));
     this.UpdateRows();
   }
 
@@ -552,8 +680,8 @@ public class PresetPanel extends inkCustomController {
     if Equals(kind, "list") { this.ReadPresetList(payload); return; };
     if Equals(kind, "history") { this.ReadHistory(payload); return; };
     if Equals(kind, "confirm_state") {
-      if Equals(payload, "SAVE\t0") { this.saveAction.SetText("SAVE PRESET"); };
-      if Equals(payload, "TRASH\t0") { this.trashAction.SetText("MOVE PRESET TO TRASH"); };
+      if Equals(payload, "SAVE\t0") { this.SetOverwriteArmed(false); this.SetUpdateArmed(false); };
+      if Equals(payload, "TRASH\t0") { this.trashAction.SetText("MOVE TO TRASH"); };
       return;
     };
     this.SetStatus(payload, Equals(kind, "error"));
@@ -585,8 +713,9 @@ public class PresetPanel extends inkCustomController {
         else { this.ClearStatus(); };
       };
       if ArraySize(fields) > 2 && Equals(fields[0], "CONFIRM") {
-        if Equals(fields[1], "SAVE") { this.saveAction.SetText(Equals(fields[2], "1") ? "CONFIRM OVERWRITE" : "SAVE PRESET"); };
-        if Equals(fields[1], "TRASH") { this.trashAction.SetText(Equals(fields[2], "1") && StrLen(this.selectedName) > 0 ? "CONFIRM MOVE TO TRASH" : "MOVE PRESET TO TRASH"); };
+        if Equals(fields[1], "SAVE") { this.SetOverwriteArmed(Equals(fields[2], "1")); };
+        if Equals(fields[1], "UPDATE") { this.SetUpdateArmed(Equals(fields[2], "1")); };
+        if Equals(fields[1], "TRASH") { this.trashAction.SetText(Equals(fields[2], "1") && StrLen(this.selectedName) > 0 ? "CONFIRM TRASH" : "MOVE TO TRASH"); };
       };
       if ArraySize(fields) > 7 && Equals(fields[0], "SELECTED") {
         this.selectedName = fields[1];
@@ -602,6 +731,10 @@ public class PresetPanel extends inkCustomController {
           let selectedLine: String = this.selectedName + " | " + details;
           this.selectedInfoValue = StrLen(selectedLine) > 92 ? StrLeft(selectedLine, 89) + "..." : selectedLine;
         };
+      };
+      if ArraySize(fields) > 2 && Equals(fields[0], "PANEL") && Equals(fields[1], "COMPACT") {
+        let savedCompact: Bool = Equals(fields[2], "1");
+        if !Equals(savedCompact, this.compact) { this.ApplyCompact(savedCompact); };
       };
       if ArraySize(fields) > 1 && Equals(fields[0], "RECOVERY") {
         this.recoveryAvailable = Equals(fields[1], "1");
@@ -659,8 +792,18 @@ public class PresetPanel extends inkCustomController {
     let count: Int32 = ArraySize(this.rowKinds);
     if this.mode == 1 { count = ArraySize(this.saveLocations); };
     if this.mode == 2 { count = ArraySize(this.historyIndexes); };
-    let maximum: Int32 = Max(0, count - 9);
-    if this.scrollOffset > maximum { this.scrollOffset = maximum; };
+    let maximum = this.ScrollMaximum();
+    this.scrollOffset = Min(this.scrollOffset, maximum);
+    this.scrollTrack.SetVisible(maximum > 0);
+    this.scrollThumb.SetVisible(maximum > 0);
+    if maximum > 0 {
+      let height = this.ScrollThumbHeight(maximum);
+      let top = (484.0 - height) * Cast<Float>(this.scrollOffset) / Cast<Float>(maximum);
+      this.scrollThumb.SetSize(16.0, height);
+      this.scrollThumb.SetMargin(new inkMargin(668.0, 248.0 + top, 0.0, 0.0));
+    } else {
+      this.scrollDragging = false;
+    };
     let index: Int32 = 0;
     while index < ArraySize(this.listButtons) {
       let absolute: Int32 = this.scrollOffset + index;
@@ -821,13 +964,37 @@ protected cb func OnRandomize(e: ref<inkPointerEvent>) -> Bool {
 
 @wrapMethod(characterCreationBodyMorphMenu)
 protected cb func OnButtonRelease(evt: ref<inkPointerEvent>) -> Bool {
-  if IsDefined(this.cpmPresetPanel) && evt.IsAction(n"back")
+  if IsDefined(this.cpmPresetPanel) && !evt.IsHandled() && evt.IsAction(n"back")
+      && !inkWidgetRef.IsVisible(this.m_colorPicker)
       && inkWidgetRef.IsVisible(this.m_randomizationSettingsWidget) {
     this.CPMRandomizeSettings();
     evt.Handle();
     return true;
   };
-  return wrappedMethod(evt);
+  let result: Bool = wrappedMethod(evt);
+  this.CPMSyncColorPicker();
+  return result;
+}
+
+// Re-show the preset panel if the game closed the color picker without HideColorPicker.
+@addMethod(characterCreationBodyMorphMenu)
+private func CPMSyncColorPicker() -> Void {
+  if IsDefined(this.cpmPresetPanel) {
+    this.cpmPresetPanel.SetColorPickerOpen(inkWidgetRef.IsVisible(this.m_colorPicker));
+  };
+}
+
+@wrapMethod(characterCreationBodyMorphMenu)
+protected cb func OnColorPickerTriggered(widget: wref<inkWidget>) -> Bool {
+  let result = wrappedMethod(widget);
+  this.CPMSyncColorPicker();
+  return result;
+}
+
+@wrapMethod(characterCreationBodyMorphMenu)
+public final func HideColorPicker(index: Int32) -> Void {
+  wrappedMethod(index);
+  this.CPMSyncColorPicker();
 }
 
 @addMethod(characterCreationBodyMorphMenu)

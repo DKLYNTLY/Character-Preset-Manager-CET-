@@ -34,6 +34,8 @@ end
 function cancelConfirmations()
   state.library.pendingOverwriteName = nil
   state.library.pendingOverwriteFingerprint = nil
+  state.library.pendingOverwritePath = nil
+  state.library.pendingOverwriteKind = nil
   state.trash.pendingDeleteName = nil
   state.trash.pendingDeleteFingerprint = nil
   state.trash.nativePendingDeleteName = nil

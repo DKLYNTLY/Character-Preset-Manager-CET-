@@ -7,7 +7,7 @@ local commands = require("modules/ui/commands")
 drawSaveSection = function(presetListHeight, statusHeight, actionButtonHeight, extraHeight, narrowTopRow)
 do
     ImGui.TextColored(1.0, 1.0, 1.0, 1.0,
-      "Save the current appearance as a new preset")
+      "Save the current appearance")
     ImGui.Spacing()
     ImGui.PushItemWidth(-1)
     local previousNewName = state.library.newName
@@ -16,8 +16,9 @@ do
     if state.library.newName ~= previousNewName then
       commands.run(runtime, "name_changed")
     end
-    local saveLabel = "Save New Preset"
+    local saveLabel = "Save Preset"
     local pendingCreateName = joinFolder(state.library.selectedFolder, sanitizeName(state.library.newName))
+    pendingCreateName = findPresetSaveTarget(pendingCreateName) or pendingCreateName
     if state.library.pendingOverwriteName == pendingCreateName then
       saveLabel = "Confirm Overwrite"
     end

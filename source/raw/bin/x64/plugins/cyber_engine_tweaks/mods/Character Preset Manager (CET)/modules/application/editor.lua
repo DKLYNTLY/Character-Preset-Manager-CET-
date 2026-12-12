@@ -1,7 +1,7 @@
 local actions = {
   opened = {"clearCatalog", "disableWardrobe", "measureOpened", "resetLoad", "captureMenu",
     "enterCustomization", "invalidatePreflight", "connectBridge", "logOpened"},
-  closed = {"clearCatalog", "measureClosed", "resetLoad", "clearRandomize", "clearMenu",
+  closed = {"clearCatalog", "measureClosed", "clearConfirmations", "resetLoad", "clearRandomize", "clearMenu",
     "leaveCustomization", "invalidatePreflight", "clearLauncher", "restoreWardrobe"},
   shutdown = {"finishOverlay", "clearCatalog", "sessionAudit", "sessionSummary", "restoreWardrobe",
     "stopApp", "leaveNewGame", "clearConfirmations", "resetLoad", "clearRandomize", "clearMenu",

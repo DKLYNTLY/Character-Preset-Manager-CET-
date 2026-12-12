@@ -11,6 +11,7 @@ state = {
     presetSort = "name",
     presetBodyFilter = "body",
     detailedAppearanceTrace = false,
+    panelCompact = false,
   },
   library = {
     selected = nil,

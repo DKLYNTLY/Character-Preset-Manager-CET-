@@ -55,24 +55,21 @@ local native = {
   randomize_settings = {operation = "randomize_settings"},
   open = {operation = "open"},
   list = {operation = "filter"},
-  select = {operation = "select"},
   select_load = {operation = "load"},
   toggle_folder = {operation = "toggle_folder"},
   cancel_save_confirmation = {operation = "cancel_save_confirmation"},
   save = {operation = "save"},
-  replace = {operation = "save"},
-  load = {operation = "load"},
-  compare = {operation = "compare"},
-  favorite = {operation = "favorite"},
+  confirm_overwrite = {operation = "save"},
+  update_selected = {operation = "save"},
+  rename = {operation = "rename"},
+  set_compact = {operation = "set_compact"},
   save_location = {operation = "save_location"},
   delete = {operation = "delete"},
   refresh = {operation = "refresh"},
   history = {operation = "history"},
   restore_history = {operation = "restore_history"},
   restore_previous = {operation = "restore_previous"},
-  clear_history = {operation = "clear_history"},
   open_advanced = {operation = "open_advanced"},
-  open_load_details = {operation = "open_load_details"},
 }
 
 local function blocked(name, context)
@@ -135,9 +132,14 @@ local function plan(origin, name, input, context)
   result.section = definition and definition.section
   result.actions = {{name = definition and name or "unsupported", origin = origin}}
   if name == "save" then
-    result.overwrite = origin == "cet"
+    result.overwrite = origin == "cet" and context.pendingOverwriteName ~= nil
       and context.pendingOverwriteName == input.pendingCreateName
-      or origin ~= "cet" and context.pendingOverwriteName ~= nil
+  elseif name == "confirm_overwrite" then
+    result.overwrite = origin == "native" and context.pendingOverwriteName ~= nil
+      and context.pendingOverwriteKind ~= "update"
+  elseif name == "update_selected" then
+    result.overwrite = origin == "native" and context.pendingOverwriteName ~= nil
+      and context.pendingOverwriteKind == "update"
   elseif name == "clear_history" then
     result.confirm = origin == "cet" and context.pendingClear == true
       or origin ~= "cet" and input.payload == "confirm"

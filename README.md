@@ -113,7 +113,9 @@ Install these four frameworks:
 Appears in the character customization screen. From here, you can:
 
 - Load a preset with one click.
-- Save your appearance as a new preset or overwrite an existing one.
+- To update a preset, load it, then select **Update Selected** and **Confirm Update**. You can also enter its name in its save location and select **Save Preset**, then **Confirm Overwrite** after checking the name and folder shown.
+- To rename the selected preset, type the new name in the preset name box and select **Rename Selected**. If a saved name differs only by capitalization, **Confirm Overwrite** also changes it to the capitalization you typed. Type the exact name to keep it.
+- Select **Compact** to make the left panel smaller. Select **Expand** to bring it back to full size. The panel remembers your choice. Drag the scrollbar or click its track when a list has more rows than the panel can show.
 - Browse folders and favorites.
 - Search by preset name, folder, or tag.
 - Refresh the list after adding or changing preset files.
@@ -131,7 +133,7 @@ Appears in the character customization screen. From here, you can:
 
 Open it with your CET overlay key, or select **Advanced Preset Manager** in the Preset Manager menu. From here, you can:
 
-- Save, load, rename, and copy presets.
+- Save, load, rename, and copy presets. To overwrite one, use **Save Preset** in its folder, then select **Confirm Overwrite** when the matching name appears.
 - Search presets and organize them with folders, favorites, notes, and tags.
 - Move or delete several presets at once.
 - Import ACU presets.
@@ -376,6 +378,8 @@ Missing choices stay unchanged, including eye or eyelash colors your installed m
 ### Report a bug
 
 Join [Discord](https://discord.com/invite/mUGHmQxHG8) and explain what happened and how to repeat it. Include the preset name, a screenshot if useful, and your latest Activity.log.
+
+If the color picker gets stuck or the game crashes, also list the other character creator mods you had installed and send the crash report and the CET and redscript logs.
 
 Select **Log** at the top of the Advanced Preset Manager to read or copy it. The file is also inside your game folder:
 

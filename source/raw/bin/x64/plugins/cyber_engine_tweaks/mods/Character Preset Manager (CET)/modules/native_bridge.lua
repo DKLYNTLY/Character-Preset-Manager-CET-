@@ -118,8 +118,12 @@ local function listPayload(query, overrideMessage, overrideError)
   lines[#lines + 1] = table.concat({ "STATUS", isError and "1" or "0",
     cleanField(message), state.load.auto and "1" or "0",
     state.app.nativePanelShowDetails and "1" or "0" }, "\t")
+  local pendingUpdate = state.library.pendingOverwriteKind == "update"
   lines[#lines + 1] = "CONFIRM\tSAVE\t" ..
-    (state.library.pendingOverwriteName ~= nil and "1" or "0")
+    (state.library.pendingOverwriteName ~= nil and not pendingUpdate and "1" or "0")
+  lines[#lines + 1] = "CONFIRM\tUPDATE\t" ..
+    (state.library.pendingOverwriteName ~= nil and pendingUpdate and "1" or "0")
+  lines[#lines + 1] = "PANEL\tCOMPACT\t" .. (state.preferences.panelCompact == true and "1" or "0")
   lines[#lines + 1] = "CONFIRM\tTRASH\t" ..
     (state.library.selected ~= nil
       and state.trash.nativePendingDeleteName == state.library.selected and "1" or "0")
@@ -217,19 +221,6 @@ local function listPayload(query, overrideMessage, overrideError)
   return table.concat(lines, "\n")
 end
 
-local function comparisonPayload()
-  local result = compareSelectedPreset()
-  if not result then return "ERROR\tOpen a customization screen and select a preset first." end
-  local lines = { table.concat({ "SUMMARY", result.matching, result.changing,
-    result.missing, result.ambiguous, result.invalid, result.clearing }, "\t") }
-  for _, detail in ipairs(result.details) do
-    lines[#lines + 1] = table.concat({ "DETAIL", cleanField(detail.status),
-      cleanField(detail.label), cleanField(detail.slot),
-      tostring(detail.current or ""), tostring(detail.target or "") }, "\t")
-  end
-  return table.concat(lines, "\n")
-end
-
 local function historyPayload()
   refreshAppearanceHistory()
   local lines = {}
@@ -266,7 +257,6 @@ local nativeCommandPorts = {
   setQuery = function(value) nativeQuery = value end,
   invalidateRows = function() nativeViewRevision = nativeViewRevision + 1 end,
   listPayload = listPayload,
-  comparisonPayload = comparisonPayload,
   historyPayload = historyPayload,
   openAdvanced = function()
 state.app.windowOpen = true

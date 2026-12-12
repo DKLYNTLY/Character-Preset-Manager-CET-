@@ -354,6 +354,7 @@ savePresetMetadata()
 state.library.pendingOverwriteName = nil
 
       state.library.pendingOverwriteFingerprint = nil
+      state.library.pendingOverwritePath = nil
 
       clearStatus("create")
   end
@@ -419,30 +420,6 @@ ports.setQuery(tostring(payload or ""))
 
     return "list", ports.listPayload(ports.query())
   end
-  native.select = function(input, ports, decision)
-    local payload = input.payload
-if state.library.presets[payload] then
-
-      if helpers.cancelPresetUpgradeLoad then helpers.cancelPresetUpgradeLoad() end
-      state.library.selected = payload
-
-      hydrateNamedPresetMetadata(payload)
-      if helpers.canUpgradePreset9(state.library.presets[payload]) then
-        state.app.nativePanelStatus = "This CPM preset will upgrade automatically after a verified backup. Choose its body in CET if needed."
-        state.app.nativePanelStatusError = false
-      end
-
-
-      state.invalidatePreflight()
-
-      cancelConfirmations()
-
-      resetLoadState()
-
-    end
-
-    return "list", ports.listPayload(ports.query())
-  end
   native.select_load = function(input, ports, decision, loadAction)
     local payload = input.payload
 if not state.library.presets[payload] then
@@ -486,6 +463,7 @@ if folderNameExists(payload) then
 state.library.pendingOverwriteName = nil
 
     state.library.pendingOverwriteFingerprint = nil
+    state.library.pendingOverwritePath = nil
 
     return "confirm_state", "SAVE\t0"
   end
@@ -499,35 +477,45 @@ state.library.newName = payload
 
     return "list", ports.listPayload(ports.query(), status.message, status.error)
   end
-  native.replace = function(input, ports, decision)
-    local payload = input.payload
-if not state.library.selected then return "status", "Select a preset first." end
-
-    state.library.newName = baseName(state.library.selected)
-
-    state.library.selectedFolder = parentFolder(state.library.selected)
-
-    savePreset(false)
-
-    savePreset(true)
-
-    return "list", ports.listPayload("")
+  native.confirm_overwrite = native.save
+  native.update_selected = function(input, ports, decision)
+    local selected = state.library.selected
+    if not selected or not state.library.presets[selected] then
+      return nativeStatus("Select a preset first.", true)
+    end
+    local folder, enteredName = state.library.selectedFolder, state.library.newName
+    state.library.selectedFolder = parentFolder(selected)
+    state.library.newName = baseName(selected)
+    savePreset(decision.overwrite)
+    state.library.selectedFolder = folder
+    state.library.newName = enteredName
+    if state.library.pendingOverwriteName then
+      state.library.pendingOverwriteKind = "update"
+      local armedMessage = tostring(state.status.sections.create.message or "")
+      if armedMessage:find("^Select Confirm Overwrite") then
+        setStatus("create", ('Select Confirm Update to replace "%s" with your current appearance.')
+          :format(state.library.pendingOverwriteName), false)
+      else
+        setStatus("create", (armedMessage:gsub("Confirm Overwrite", "Confirm Update")), false)
+      end
+    end
+    local status = state.status.sections.create
+    return "list", ports.listPayload(ports.query(), status.message, status.error)
   end
-  native.load = function(input, ports, decision, loadAction)
-    local payload = input.payload
-local started, message = (loadAction or startSelectedLoad)()
-
-    return nativeStatus(message, not started)
+  native.rename = function(input, ports, decision)
+    if not state.library.selected then return nativeStatus("Select a preset first.", true) end
+    state.library.renameName = tostring(input.payload or "")
+    renamePreset()
+    local status = state.status.sections.rename
+    return "list", ports.listPayload(ports.query(), status.message, status.error)
   end
-  native.compare = function(input, ports, decision)
-    local payload = input.payload
-return "comparison", ports.comparisonPayload()
-  end
-  native.favorite = function(input, ports, decision)
-    local payload = input.payload
-toggleSelectedPresetFavorite()
-
-    return "list", ports.listPayload("")
+  native.set_compact = function(input, ports, decision)
+    local compact = input.payload == "1"
+    if state.preferences.panelCompact ~= compact then
+      state.preferences.panelCompact = compact
+      if not writeConfig() then log("[CONFIG] The panel size choice could not be saved.", "warn") end
+    end
+    return "confirm_state", "COMPACT"
   end
   native.save_location = function(input, ports, decision)
     local payload = input.payload
@@ -593,23 +581,9 @@ state.app.nativeLoadSummary = nil
 
       state.status.sections.load.error == true)
   end
-  native.clear_history = function(input, ports, decision)
-    local payload = input.payload
-local cleared, message = clearAppearanceHistory(decision.confirm)
-
-    return cleared and "history" or "confirm_clear", cleared and ports.historyPayload() or message
-  end
   native.open_advanced = function(input, ports, decision)
     local payload = input.payload
 return ports.openAdvanced()
-  end
-  native.open_load_details = function(input, ports, decision)
-    local payload = input.payload
-state.app.windowOpen = true
-
-    state.ui.openSections.load = true
-
-    return ports.openAdvanced()
   end
   native.unsupported = function()
     return nativeStatus("The simple menu requested an action this version does not support.", true)
@@ -631,6 +605,7 @@ state.app.windowOpen = true
       rootFolder = state.library.selectedFolder == "",
       bundleSelected = state.library.selectedBundleFile ~= nil,
       pendingOverwriteName = state.library.pendingOverwriteName,
+      pendingOverwriteKind = state.library.pendingOverwriteKind,
       pendingClear = state.history.pendingClear,
     }
     if name == "save" then data.validPresetName = validatedPresetName(state.library.newName) ~= nil end
@@ -657,7 +632,7 @@ state.app.windowOpen = true
     local message, isError, warnings = "", false, nil
     if origin == "native" then
       message = kind == "list" and state.app.nativePanelStatus
-        or (kind == "status" or kind == "error" or kind == "confirm_clear") and payload or ""
+        or (kind == "status" or kind == "error") and payload or ""
       isError = kind == "error" or kind == "list" and state.app.nativePanelStatusError == true
     elseif decision.section == "settings" then
       message = state.status.settings

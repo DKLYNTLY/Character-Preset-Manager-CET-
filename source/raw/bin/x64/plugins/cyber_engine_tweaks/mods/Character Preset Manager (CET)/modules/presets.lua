@@ -291,6 +291,18 @@ function uniqueFolderCopyName(sourceName)
   return names.uniqueFolderCopyName(sourceName, state.library.folders)
 end
 
+function findPresetSaveTarget(name)
+  if state.library.presets[name] then return name end
+  local lower, match = name:lower(), nil
+  for existing in pairs(state.library.presets) do
+    if existing:lower() == lower then
+      if match then return nil, true end
+      match = existing
+    end
+  end
+  return match
+end
+
 function savePreset(confirmOverwrite)
   helpers.auditSection("CREATE PRESET")
   log(("[PRESET] Create requested: enteredName='%s' overwriteConfirmed=%s")
@@ -305,40 +317,51 @@ function savePreset(confirmOverwrite)
   local leafName, nameError = validatedPresetName(state.library.newName)
   if not leafName then setStatus("create", nameError, true); return end
   local name = joinFolder(state.library.selectedFolder, leafName)
+  local enteredName = name
   local armedOverwriteName = state.library.pendingOverwriteName
   local armedOverwriteFingerprint = state.library.pendingOverwriteFingerprint
+  local armedOverwritePath = state.library.pendingOverwritePath
   cancelConfirmations()
   resetLoadState()
 
-  local collision = findPresetCollision(name)
-  if collision and collision ~= name then
-    state.library.pendingOverwriteName = nil
-    setStatus("create", ("\"%s\" conflicts with \"%s\" because Windows treats them as the same name. Enter another name.")
-      :format(name, collision), true)
+  local collision, ambiguous = findPresetSaveTarget(name)
+  if ambiguous then
+    setStatus("create", "More than one preset matches that name. Enter the exact name.", true)
     return
   end
-  if collision == name then
-    local currentFingerprint = fileFingerprint(presetPath(collision))
-    if not currentFingerprint then
-      setStatus("create", "The existing preset could not be checked safely.", true)
+  local previousPreset
+  if collision then
+    name = collision
+    local path = presetPath(name)
+    local currentFingerprint = fileFingerprint(path)
+    local loaded = currentFingerprint and readPresetFile(path)
+    if not loaded or fileFingerprint(path) ~= currentFingerprint then
+      setStatus("create", "The existing preset could not be checked safely. Refresh the library and try again.", true)
       return
     end
-    if not confirmOverwrite
-        or armedOverwriteName ~= name
+    if loaded.importKind == "acu-v2" then
+      setStatus("create", "Save the appearance under a new name to keep the ACU file unchanged.", true)
+      return
+    end
+    if not confirmOverwrite or armedOverwriteName ~= name or armedOverwritePath ~= path
         or armedOverwriteFingerprint ~= currentFingerprint then
       state.library.pendingOverwriteName = name
+      state.library.pendingOverwritePath = path
       state.library.pendingOverwriteFingerprint = currentFingerprint
+      local displayName = name == baseName(name) and (name .. " in All Presets") or name
+      local renameNote = enteredName ~= name
+        and (' and rename it to "%s". Type the exact name to keep its current capitalization')
+          :format(baseName(enteredName)) or ""
       local message = confirmOverwrite and armedOverwriteName == name
-        and ("\"%s\" changed after confirmation. Review it and select Confirm Overwrite again.")
-          :format(name)
-        or ("\"%s\" already exists. Select Confirm Overwrite to replace it.")
-          :format(name)
-      setStatus("create", message, true)
+        and ('"%s" changed since you last checked it. Review it and select Confirm Overwrite again.')
+          :format(displayName)
+        or ('Select Confirm Overwrite to replace "%s"%s.'):format(displayName, renameNote)
+      setStatus("create", message, false)
       return
     end
+    previousPreset = {storage = state.library.presets[name].storage}
+    libraryModel.mergeHydrated(previousPreset, loaded)
   end
-  state.library.pendingOverwriteName = nil
-  state.library.pendingOverwriteFingerprint = nil
 
   local captureOk, captured, missing = pcall(helpers.capturePreset9, options)
   if not captureOk or not captured or not captured.entries or #captured.entries == 0 then
@@ -351,15 +374,6 @@ function savePreset(confirmOverwrite)
       :format(missing), "warn")
   end
 
-  local previousPreset = state.library.presets[name]
-  if previousPreset and not hydrateNamedPreset(name) then
-    setStatus("create", "The existing preset could not be read safely before replacement.", true)
-    return
-  end
-  if previousPreset and previousPreset.importKind == "acu-v2" then
-    setStatus("create", "Keep the imported ACU file unchanged. Save the checked appearance under a new name.", true)
-    return
-  end
   local storage = previousPreset and previousPreset.storage
     or uniqueStorageName(leafName)
   if not storage then
@@ -410,6 +424,18 @@ function savePreset(confirmOverwrite)
     setStatus("create", ("Saved \"%s\", but the preset file list could not be updated.")
       :format(name), false, "warning")
   end
+  if previousPreset and enteredName ~= name then
+    state.library.renameName = baseName(enteredName)
+    renamePreset()
+    local renameStatus = state.status.sections.rename
+    if renameStatus.error then
+      setStatus("create", ("Saved \"%s\", but its capitalization could not be changed: %s")
+        :format(name, tostring(renameStatus.message or "")), false, "warning")
+    else
+      setStatus("create", ("Saved and renamed \"%s\" to \"%s\" with %d options.")
+        :format(name, enteredName, #entries), false, "success")
+    end
+  end
 end
 
 function renamePreset()
@@ -423,10 +449,6 @@ function renamePreset()
   local old = state.library.selected
   local newName = libraryModel.renameTarget(old, newLeafName)
   if newName == old then setStatus("rename", "The preset already has this name."); return end
-  if newName:lower() == old:lower() then
-    setStatus("rename", "Preset names cannot differ only by capitalization.", true)
-    return
-  end
   local collision = findPresetCollision(newName, old)
   if collision then
     setStatus("rename", ("A preset named \"%s\" already exists."):format(collision), true)
@@ -438,7 +460,8 @@ function renamePreset()
   local oldPath = PRESET_DIR .. "/" .. oldStorage .. ".preset"
   local newPath = PRESET_DIR .. "/" .. newStorage .. ".preset"
   local physicalRenameNeeded = newStorage ~= oldStorage
-  if physicalRenameNeeded and fileExists(newPath) then
+  local caseOnlyStorage = newStorage ~= oldStorage and newStorage:lower() == oldStorage:lower()
+  if physicalRenameNeeded and not caseOnlyStorage and fileExists(newPath) then
     setStatus("rename", "A shareable preset file with that name already exists.", true)
     return
   end
