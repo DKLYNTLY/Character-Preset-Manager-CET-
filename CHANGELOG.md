@@ -10,10 +10,10 @@ for current steps.
 ## Unreleased
 
 - Both menus now show which preset **Confirm Overwrite** will replace. A name that differs only by letter case matches the existing preset in the same folder.
-- Added **Compact** and **Expand** controls to the in-game panel, plus a scrollbar for presets, save locations, and recovery history.
+- Added a **Minimize** control to the in-game panel, plus a scrollbar for presets, save locations, and recovery history.
 - The in-game panel steps aside while the game's color picker is open so the picker can handle **Back**.
-- Added **Update Selected** and **Rename Selected** to the in-game panel. Updating asks for confirmation first.
-- The in-game panel remembers **Compact** mode between sessions.
+- Added **Update** and **Rename** for the loaded preset to the in-game panel. Updating asks for confirmation first.
+- The in-game panel remembers whether it was minimized, and its layout is regrouped into search, save, and loaded-preset sections with a short hint when nothing is happening.
 - Saving over a name that differs only by capitalization now switches the preset to the capitalization you typed. Renaming can also change capitalization only.
 - Removed unused in-game panel commands, including one that could overwrite the selected preset without confirmation.
 

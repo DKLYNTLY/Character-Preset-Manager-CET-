@@ -11,10 +11,11 @@ local RETIRED_SETTINGS = {
   comparisonDetails = true,
   missingWarnings = true,
   cetFallback = true,
+  panelCompact = true,
 }
 
 local function defaultConfig()
-  return { presetSort = DEFAULT_PRESET_SORT, presetBodyFilter="body", detailedAppearanceTrace=false, panelCompact=false }
+  return { presetSort = DEFAULT_PRESET_SORT, presetBodyFilter="body", detailedAppearanceTrace=false, panelMinimized=false }
 end
 
 local function newDecoder()
@@ -27,8 +28,8 @@ local function newDecoder()
       config.presetBodyFilter=value
     elseif key=="detailedAppearanceTrace" and (value=="true" or value=="false") then
       config.detailedAppearanceTrace=value=="true"
-    elseif key=="panelCompact" and (value=="true" or value=="false") then
-      config.panelCompact=value=="true"
+    elseif key=="panelMinimized" and (value=="true" or value=="false") then
+      config.panelMinimized=value=="true"
     elseif RETIRED_SETTINGS[key] then
     elseif line:match("%S") and not line:match("^%s*#") then
       return "[CONFIG] Ignored unsupported config line: " .. tostring(line), "warn"
@@ -38,7 +39,7 @@ local function newDecoder()
 end
 
 local function encode(preferences)
-  return "presetSort=" .. tostring(preferences.presetSort) .. "\npresetBodyFilter=" .. (preferences.presetBodyFilter=="all" and "all" or "body") .. "\ndetailedAppearanceTrace=" .. tostring(preferences.detailedAppearanceTrace==true) .. "\npanelCompact=" .. tostring(preferences.panelCompact==true) .. "\n"
+  return "presetSort=" .. tostring(preferences.presetSort) .. "\npresetBodyFilter=" .. (preferences.presetBodyFilter=="all" and "all" or "body") .. "\ndetailedAppearanceTrace=" .. tostring(preferences.detailedAppearanceTrace==true) .. "\npanelMinimized=" .. tostring(preferences.panelMinimized==true) .. "\n"
 end
 
 local function decode(contents)

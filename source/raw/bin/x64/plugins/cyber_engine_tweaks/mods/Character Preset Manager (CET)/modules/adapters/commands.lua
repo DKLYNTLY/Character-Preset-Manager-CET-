@@ -509,13 +509,13 @@ state.library.newName = payload
     local status = state.status.sections.rename
     return "list", ports.listPayload(ports.query(), status.message, status.error)
   end
-  native.set_compact = function(input, ports, decision)
-    local compact = input.payload == "1"
-    if state.preferences.panelCompact ~= compact then
-      state.preferences.panelCompact = compact
-      if not writeConfig() then log("[CONFIG] The panel size choice could not be saved.", "warn") end
+  native.set_minimized = function(input, ports, decision)
+    local minimized = input.payload == "1"
+    if state.preferences.panelMinimized ~= minimized then
+      state.preferences.panelMinimized = minimized
+      if not writeConfig() then log("[CONFIG] The panel minimize choice could not be saved.", "warn") end
     end
-    return "confirm_state", "COMPACT"
+    return "confirm_state", "MINIMIZED"
   end
   native.save_location = function(input, ports, decision)
     local payload = input.payload

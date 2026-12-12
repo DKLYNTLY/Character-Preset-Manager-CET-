@@ -113,9 +113,9 @@ Install these four frameworks:
 Appears in the character customization screen. From here, you can:
 
 - Load a preset with one click.
-- To update a preset, load it, then select **Update Selected** and **Confirm Update**. You can also enter its name in its save location and select **Save Preset**, then **Confirm Overwrite** after checking the name and folder shown.
-- To rename the selected preset, type the new name in the preset name box and select **Rename Selected**. If a saved name differs only by capitalization, **Confirm Overwrite** also changes it to the capitalization you typed. Type the exact name to keep it.
-- Select **Compact** to make the left panel smaller. Select **Expand** to bring it back to full size. The panel remembers your choice. Drag the scrollbar or click its track when a list has more rows than the panel can show.
+- To update a preset, load it, then select **Update** and then **Confirm**. You can also enter its name in its save location and select **Save Preset**, then **Confirm Overwrite** after checking the name and folder shown.
+- To rename the selected preset, type the new name in the preset name box and select **Rename**. If a saved name differs only by capitalization, **Confirm Overwrite** also changes it to the capitalization you typed. Type the exact name to keep it.
+- Select **Minimize** to shrink the panel to its title bar so it stops covering your character. Select **Show** to bring it back. The panel remembers your choice. Drag the scrollbar or click its track when a list has more rows than the panel can show.
 - Browse folders and favorites.
 - Search by preset name, folder, or tag.
 - Refresh the list after adding or changing preset files.

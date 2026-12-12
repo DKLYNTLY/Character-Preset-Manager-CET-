@@ -123,7 +123,7 @@ local function listPayload(query, overrideMessage, overrideError)
     (state.library.pendingOverwriteName ~= nil and not pendingUpdate and "1" or "0")
   lines[#lines + 1] = "CONFIRM\tUPDATE\t" ..
     (state.library.pendingOverwriteName ~= nil and pendingUpdate and "1" or "0")
-  lines[#lines + 1] = "PANEL\tCOMPACT\t" .. (state.preferences.panelCompact == true and "1" or "0")
+  lines[#lines + 1] = "PANEL\tMINIMIZED\t" .. (state.preferences.panelMinimized == true and "1" or "0")
   lines[#lines + 1] = "CONFIRM\tTRASH\t" ..
     (state.library.selected ~= nil
       and state.trash.nativePendingDeleteName == state.library.selected and "1" or "0")

@@ -62,7 +62,7 @@ local native = {
   confirm_overwrite = {operation = "save"},
   update_selected = {operation = "save"},
   rename = {operation = "rename"},
-  set_compact = {operation = "set_compact"},
+  set_minimized = {operation = "set_minimized"},
   save_location = {operation = "save_location"},
   delete = {operation = "delete"},
   refresh = {operation = "refresh"},
