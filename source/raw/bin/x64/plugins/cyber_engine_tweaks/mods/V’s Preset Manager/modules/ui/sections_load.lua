@@ -98,7 +98,13 @@ do
     drawPageControls("loadPresets", #loadRows, UI_LIST_PAGE_SIZE, "Presets")
     ImGui.BeginChild("##presetList", 0, presetListHeight, true)
     if #names == 0 then
-      ImGui.TextWrapped("No presets saved.")
+      if next(state.library.presets) ~= nil and body == "Unknown" then
+        ImGui.TextWrapped("Open the editor to see the presets for V's body type, or choose Show all presets in Settings.")
+      elseif next(state.library.presets) ~= nil then
+        ImGui.TextWrapped("No presets match V's body type. Choose Show all presets in Settings to see them all.")
+      else
+        ImGui.TextWrapped("No presets saved.")
+      end
     else
       local function drawPresetChoice(name, label, idSuffix)
         local preset = state.library.presets[name]

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(CharacterPresetManagerNative VERSION 4.1.0 LANGUAGES CXX)
+project(CharacterPresetManagerNative VERSION 4.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,10 +21,12 @@ add_library(CharacterPresetManagerNative SHARED
   src/DirectoryWatcher.cpp
   src/OverlayOpener.cpp
   src/UpgradeFilesystem.cpp
+  src/LegacyFolder.cpp
+  src/VoiceTone.cpp
 )
 target_link_libraries(CharacterPresetManagerNative PRIVATE RED4ext::SDK user32)
 target_compile_definitions(CharacterPresetManagerNative PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
-target_compile_options(CharacterPresetManagerNative PRIVATE /W4 /permissive- /EHsc)
+target_compile_options(CharacterPresetManagerNative PRIVATE /W4 /permissive- /EHsc /utf-8)
 
 set_target_properties(CharacterPresetManagerNative PROPERTIES
   OUTPUT_NAME "CharacterPresetManager"

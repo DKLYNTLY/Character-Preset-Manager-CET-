@@ -1,4 +1,5 @@
 #include "AcuImporter.hpp"
+#include "LegacyFolder.hpp"
 
 namespace cpm
 {
@@ -39,6 +40,7 @@ bool CopyPreset(const fs::path& source, const fs::path& destination,
 
 void Scan(const Paths& paths)
 {
+    ImportLegacyPresets(paths);
     std::error_code error;
     if (!fs::is_directory(paths.source, error) || error)
     {

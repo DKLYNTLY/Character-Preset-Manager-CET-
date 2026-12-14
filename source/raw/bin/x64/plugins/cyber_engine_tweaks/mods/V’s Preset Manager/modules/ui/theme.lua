@@ -358,7 +358,9 @@ end
 drawSettingsPanel = function(presetListHeight, statusHeight, actionButtonHeight, extraHeight, narrowTopRow)
   if not state.ui.settingsOpen then return end
   ImGui.Spacing()
-  ImGui.BeginChild("##settings",0,ImGui.GetFontSize()*18,true)
+  local _,settingsAvailable=ImGui.GetContentRegionAvail()
+  local settingsHeight=math.max(ImGui.GetFontSize()*18,math.min((tonumber(settingsAvailable) or 0)*0.8,ImGui.GetFontSize()*40))
+  ImGui.BeginChild("##settings",0,settingsHeight,true)
   ImGui.TextColored(0.97,0.72,0.20,1.0,"Settings")
   ImGui.Separator()
   ImGui.TextColored(0.22,0.92,1.0,1.0,"Preset Library")
@@ -379,6 +381,81 @@ drawSettingsPanel = function(presetListHeight, statusHeight, actionButtonHeight,
     ImGui.EndCombo()
   end
   ImGui.PopItemWidth()
+  ImGui.Spacing()
+  ImGui.Separator()
+  ImGui.TextColored(0.22,0.92,1.0,1.0,"Voice")
+  ImGui.TextWrapped("Changes V's voice actor here or with Voice Tone in the editor. This is experimental.")
+  local allowVoice=ImGui.Checkbox("Allow voice switching",voiceTone.enabled==true)
+  if allowVoice~=voiceTone.enabled then
+    voiceTone.enabled=allowVoice
+    voiceTone.confirmTarget=nil
+  end
+  if voiceTone.enabled then
+    local current=voiceTone.current()
+    if current==nil then
+      ImGui.TextWrapped("Current voice: Unknown")
+    else
+      ImGui.TextWrapped("Current voice: "..voiceTone.label(current))
+    end
+    local blocked=voiceTone.blocker()
+    if blocked then coloredWrapped(1.0,0.8,0.2,1.0,blocked) end
+    if voiceTone.confirmTarget==nil then
+      if blocked or current==nil then ImGui.BeginDisabled() end
+      local target=current==nil and true or not current
+      if fullWidthButton("Switch to "..voiceTone.label(target).." Voice##voiceSwitch",actionButtonHeight) then
+        voiceTone.confirmTarget=target
+      end
+      if blocked or current==nil then ImGui.EndDisabled() end
+    else
+      coloredWrapped(1.0,0.8,0.2,1.0,"Save your game before you switch. Romance options check V's voice, so a romance that is in progress may end or become unavailable. Quest choices you already made stay the same. Some lines may keep the old voice until you load a save.")
+      if fullWidthButton("Confirm Voice Switch##voiceConfirm",actionButtonHeight) then
+        voiceTone.apply(voiceTone.confirmTarget)
+        voiceTone.confirmTarget=nil
+      end
+      if fullWidthButton("Cancel##voiceCancel",actionButtonHeight) then voiceTone.confirmTarget=nil end
+    end
+  end
+  ImGui.Spacing()
+  ImGui.Separator()
+  ImGui.TextColored(0.22,0.92,1.0,1.0,"Body Type")
+  ImGui.TextWrapped("Changes V's body type the next time you load a save. This is experimental, so it stays off until you turn it on.")
+  local allowBody=ImGui.Checkbox("Allow body type switching",bodyType.enabled==true)
+  if allowBody~=bodyType.enabled then
+    bodyType.enabled=allowBody
+    bodyType.confirmTarget=nil
+  end
+  if bodyType.enabled then
+    local current=bodyType.current()
+    ImGui.TextWrapped("Body on next load: "..(current==nil and "Unknown" or bodyType.label(current)))
+    if bodyType.pendingLoad~=nil then
+      coloredWrapped(1.0,0.8,0.2,1.0,"Save your game now, then load that save to see the new body.")
+    end
+    local blocked=bodyType.blocker()
+    bodyType.watchBlocker(blocked)
+    if blocked and bodyType.inEditor() then blocked=nil end
+    if blocked then coloredWrapped(1.0,0.8,0.2,1.0,blocked) end
+    if bodyType.queued~=nil then
+      coloredWrapped(1.0,0.8,0.2,1.0,"Waiting to switch to "..bodyType.label(bodyType.queued):lower().." until you leave the editor.")
+      if fullWidthButton("Cancel Queued Switch##bodyQueueCancel",actionButtonHeight) then
+        bodyType.queued=nil
+        state.status.settings="The queued body switch was canceled."
+      end
+    elseif bodyType.confirmTarget==nil then
+      if blocked or current==nil then ImGui.BeginDisabled() end
+      local target=current==nil and true or not current
+      if fullWidthButton("Switch to "..bodyType.label(target).." Body##bodySwitch",actionButtonHeight) then
+        bodyType.confirmTarget=target
+      end
+      if blocked or current==nil then ImGui.EndDisabled() end
+    else
+      coloredWrapped(1.0,0.8,0.2,1.0,"Make a separate save before you switch, so you can go back. After you load, your old face and body choices may not fit the new body. Load a preset made for that body, or fix it in the editor. Romances and a few scenes check V's body, so some may change or end.")
+      if fullWidthButton("Confirm Body Switch##bodyConfirm",actionButtonHeight) then
+        bodyType.request(bodyType.confirmTarget)
+        bodyType.confirmTarget=nil
+      end
+      if fullWidthButton("Cancel##bodyCancel",actionButtonHeight) then bodyType.confirmTarget=nil end
+    end
+  end
   ImGui.Spacing()
   ImGui.Separator()
   ImGui.TextColored(0.22,0.92,1.0,1.0,"Diagnostics")

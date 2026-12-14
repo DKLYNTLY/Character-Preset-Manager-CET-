@@ -24,7 +24,7 @@ if not state.app.overlayOpen or not state.app.windowOpen then return end
     ImGui.SetNextWindowFocus()
     state.ui.focusWindowRequested = false
   end
-  local visible = ImGui.Begin("Character Preset Manager (CET)##CPM2")
+  local visible = ImGui.Begin("V's Preset Manager###CPM2")
   if state.ui.initialWindowPlacementPending and initialX then
     state.ui.initialWindowPlacementPending = false
     log(("[UI] Placed the window on the right for first use: displayWidth=%s x=%s y=%s.")

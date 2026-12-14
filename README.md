@@ -11,7 +11,7 @@
   • <a href="CHANGELOG.md"><strong>CHANGELOG</strong></a>
 </p>
 
-<p align="center"><strong>Current version: 4.1.0</strong> · For Cyberpunk 2077 <strong>patch 2.51</strong></p>
+<p align="center"><strong>Current version: 4.1.1</strong> · For Cyberpunk 2077 <strong>patch 2.51</strong></p>
 
 <p align="center">
   <a href="https://ko-fi.com/A3G129JCLF"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
@@ -64,7 +64,8 @@ Your original ACU files are never changed. Check each look before confirming, be
 - **Hotkey** to open the full character editor anywhere.
 - **Randomize** your look and choose which parts can change.
 - **Minimize** the panel so it doesn't cover your character.
-- **Coming soon: voice switcher** that changes V's in-game voice actor.
+- **Voice switch (experimental)** changes V's voice after the game has started.
+- **Body type switch (experimental)** changes V's body the next time you load a save.
 
 | | ACU | V's Preset Manager |
 |---|:---:|:---:|
@@ -76,7 +77,7 @@ Your original ACU files are never changed. Check each look before confirming, be
 | Trash with restore | | ✓ |
 | Hotkey to open the editor anywhere | | ✓ |
 | Randomize | ✓ | ✓ with category choices |
-| Change voice | ✓ | Coming soon |
+| Change voice | ✓ | ✓ (experimental) |
 
 <sub>ACU column based on ACU's Nexus page as of December 2026.</sub>
 
@@ -112,18 +113,20 @@ Install all four. Most "it doesn't show up" reports come from one of these being
 > Don't just overwrite the old files. Old scripts can stay behind and break things.
 
 1. Close the game.
-2. Back up the `Character Presets` and `Data` folders inside the mod's folder, which is still named `Character Preset Manager (CET)`.
-3. Delete these three folders from your game directory:
+2. Back up the `Character Presets` and `Data` folders inside the mod's CET folder. Since 4.1.1 that folder is named `V’s Preset Manager`. Older versions used `Character Preset Manager (CET)`.
+3. Delete these two folders from your game directory:
 
    ```text
-   bin/x64/plugins/cyber_engine_tweaks/mods/Character Preset Manager (CET)
    r6/scripts/CharacterPresetManager
    red4ext/plugins/CharacterPresetManager
    ```
 
+   If you're updating from 4.1.1 or later, also delete `bin/x64/plugins/cyber_engine_tweaks/mods/V’s Preset Manager`, then put your backed-up `Character Presets` and `Data` folders back into it after step 4.
+
 4. Install the new version, and update the four requirements if needed.
-5. Put your backed-up `Character Presets` and `Data` folders back.
-6. Start the game.
+5. Start the game.
+
+**Coming from a version before 4.1.1?** Leave the old `Character Preset Manager (CET)` folder where it is. Each time the game starts or you select **Refresh**, the mod imports presets from that folder into the new `V’s Preset Manager` folder, the same way it imports ACU presets. It never overwrites a preset that's already there, and presets you trash stay gone. On the first start, it also copies your Trash, backups, and settings once, turns the old copy off, and leaves a note inside it. Once your presets look right, you can delete the old folder. CET saves key bindings by folder name, so set **Open Full Appearance Editor** again under **Bindings**.
 
 Older CPM presets upgrade themselves the first time you open an editor with the matching body type. The original is backed up first. See [Upgrading older CPM presets](#upgrading-older-cpm-presets).
 
@@ -151,7 +154,7 @@ There are two menus:
 | Open the editor anywhere | In the CET overlay, open **Bindings** and set a key for **Open Full Appearance Editor**. You can also select **Character Creator** at the top of the Advanced Preset Manager. |
 
 > [!NOTE]
-> Gender can't be changed mid-game, and loading a preset never changes your body or voice. A voice switcher is coming in a future update.
+> Loading a preset never changes your body or voice. To change them, use the experimental voice and body type switches below.
 
 <details>
 <summary><strong>Screenshots</strong></summary>
@@ -167,6 +170,37 @@ There are two menus:
 **Apartment mirror (full customization)**
 
 ![Full character customization options in an apartment mirror](https://raw.githubusercontent.com/DKLYNTLY/Character-Preset-Manager-CET-/34244e2f4fc334dbf0016fc4fd5a2ff976958d3b/images/Mirror.gif)
+
+</details>
+
+<details>
+<summary><strong>Switch V's voice (experimental)</strong></summary>
+
+The game's **Voice Tone** choice only works during new-game character creation. This mod lets you change it later. The switch is on by default.
+
+1. Save your game.
+2. In CET, select **Settings**. Under **Voice**, select **Switch to Male Voice** or **Switch to Female Voice**, then **Confirm Voice Switch**. You can also use **Voice Tone** at the top of the editor's list, which plays a sample when it changes.
+3. If you used the editor, confirm your changes there. Then save, and load that save right away.
+
+If you back out of the editor, your original voice comes back. The CET button is blocked while the editor is open and during conversations or scenes. To turn the switch off, clear **Allow voice switching** in **Settings**.
+
+*Romance options check V's voice, so a romance that is in progress may end or become unavailable. Quest choices you already made stay the same. Keep a save from before the switch so you can go back.*
+
+</details>
+
+<details>
+<summary><strong>Switch V's body type (experimental)</strong></summary>
+
+The game locks V's body type once a new game starts. This switch changes the body that the game builds the next time you load a save. It is off until you turn it on.
+
+1. Make a separate save, so you can go back.
+2. In CET, select **Settings**, turn on **Allow body type switching** under **Body Type**, and select **Switch to Masculine Body** or **Switch to Feminine Body**. Then select **Confirm Body Switch**. If the editor is open, the switch waits and happens about two seconds after you leave it.
+3. Save your game, then load that save. V looks the same until you load.
+4. Your old face and body choices may not fit the new body. Load a preset made for that body, or fix it in the editor.
+
+The switch waits while the editor is open, and it is blocked during scenes and fights. It changes body type only, so use the voice switch if you want the voice to match.
+
+*Romances and a few scenes check V's body, so some may change or end. Clothing and cyberware can look wrong until you load. This works the same way save editors change body type, so it carries the same risks.*
 
 </details>
 
@@ -190,7 +224,7 @@ There are two menus:
 - Your own presets go in:
 
   ```text
-  bin/x64/plugins/cyber_engine_tweaks/mods/Character Preset Manager (CET)/Character Presets
+  bin/x64/plugins/cyber_engine_tweaks/mods/V’s Preset Manager/Character Presets
   ```
 
 - ACU presets go in the ACU folder from [Coming from ACU?](#coming-from-acu).
@@ -251,7 +285,7 @@ Post on [Discord](https://discord.com/invite/mUGHmQxHG8) with:
 - Your `Activity.log`. Select **Log** at the top of the Advanced Preset Manager to copy it, or find it at:
 
   ```text
-  bin/x64/plugins/cyber_engine_tweaks/mods/Character Preset Manager (CET)/Data/Logs/Activity.log
+  bin/x64/plugins/cyber_engine_tweaks/mods/V’s Preset Manager/Data/Logs/Activity.log
   ```
 
 Extra details that help:
@@ -338,7 +372,7 @@ Restore trashed presets and folders from **Permanently Delete or Restore**. If t
 <details>
 <summary><strong>Settings</strong></summary>
 
-Select **Settings** at the top of the Advanced Preset Manager. **Preset Sort Order** sorts by name or last changed. **Preset Visibility** switches body filtering. **Detailed appearance tracing** is for bug reports only, so turn it off afterward.
+Select **Settings** at the top of the Advanced Preset Manager. **Preset Sort Order** sorts by name or last changed. **Preset Visibility** switches body filtering. **Detailed appearance tracing** is for bug reports only, so turn it off afterward. **Voice** and **Body Type** hold the experimental switches.
 
 </details>
 
@@ -357,10 +391,10 @@ Preset files are limited to **1 MiB** and **4,096 format 9 option records**. Dur
 No.
 
 **Can it change my voice?**
-Not yet. A voice switcher that changes V's in-game voice actor is in development. For now, loading a preset doesn't change your voice.
+Yes. Use the experimental voice switch in **Settings → Voice**. Loading a preset never changes your voice.
 
-**Can it change my body or gender?**
-No. Gender can't be changed mid-game. Choose it when you start a new character.
+**Can it change my body type?**
+Yes. Turn on the experimental body type switch in **Settings → Body Type**. It takes effect the next time you load a save. Keep a save from before you switch.
 
 **Do I need ACU?**
 No. Uninstall it. This mod reads ACU preset files by itself.

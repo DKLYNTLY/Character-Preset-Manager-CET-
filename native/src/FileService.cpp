@@ -1,6 +1,7 @@
 #include "FileService.hpp"
 #include "AcuImporter.hpp"
 #include "DirectoryWatcher.hpp"
+#include "LegacyFolder.hpp"
 #include "OverlayOpener.hpp"
 #include "UpgradeFilesystem.hpp"
 
@@ -49,7 +50,7 @@ std::optional<Paths> ResolvePaths()
     if (!root)
         return std::nullopt;
     const auto mods = *root / L"bin" / L"x64" / L"plugins" / L"cyber_engine_tweaks" / L"mods";
-    const auto manager = mods / L"Character Preset Manager (CET)";
+    const auto manager = ManagerFolder(mods);
     return Paths{
         mods / L"AppearanceChangeUnlocker" / L"character-presets",
         manager / L"Character Presets" / L"ACU Presets",
@@ -342,6 +343,8 @@ void Worker(std::stop_token stop)
 bool StartFileService(LogCallback info, LogCallback warning)
 {
     SetLogCallbacks(info, warning);
+    try { MoveLegacyFolder(); }
+    catch (...) { LogWarning("V's Preset Manager: moving files from the old folder stopped after an unexpected error."); }
     g_stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!g_stopEvent)
         return false;

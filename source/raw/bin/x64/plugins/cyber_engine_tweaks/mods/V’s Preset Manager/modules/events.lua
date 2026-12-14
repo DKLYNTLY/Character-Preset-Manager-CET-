@@ -24,7 +24,7 @@ end
 events.onInit = function()
   activitySequence = 0
   local archived, archiveResult, cleanupWarning, deletedArchives = helpers.archiveLogForNewSession()
-  log(("========== Character Preset Manager (CET) v%s session started =========="):format(VERSION), "info")
+  log(("========== V's Preset Manager v%s session started =========="):format(VERSION), "info")
   log("Log guide: CHANGE = an option was written; SNAPSHOT = an option was read while saving; SKIPPED = nothing was changed; SUMMARY = final result.", "info")
   if not archived then
     log("Could not archive the previous activity log: " .. tostring(archiveResult), "warn")
@@ -97,6 +97,7 @@ events.onUpdate = function(delta)
   updateAcuImport(elapsed)
   local loadInvocationBeforeBridge = state.app.loadInvocation
   updateNativeBridge(elapsed)
+  voiceTone.sync(elapsed)
   helpers.updatePresetMigration(elapsed)
   if helpers.appearanceTrace then helpers.appearanceTrace("update", elapsed) end
   if not state.editor.openPending and not state.load.auto then
@@ -110,7 +111,7 @@ end
 
 events.onOverlayOpen = function()
   helpers.finishOverlayRequest()
-  log("[UI] CET opened; showing Character Preset Manager. Select Refresh after changing preset files outside CET.", "info")
+  log("[UI] CET opened; showing V's Preset Manager. Select Refresh after changing preset files outside CET.", "info")
   state.app.overlayOpen = true
   state.app.windowOpen = true
   state.app.optionsMemo = nil

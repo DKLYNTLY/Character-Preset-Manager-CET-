@@ -16,7 +16,7 @@ if detailsOpen then
       end
       do
         local selectedPresetPath = selectedPresetAvailable
-          and "bin/x64/plugins/cyber_engine_tweaks/mods/Character Preset Manager (CET)/" .. presetPath(state.library.selected)
+          and "bin/x64/plugins/cyber_engine_tweaks/mods/V’s Preset Manager/" .. presetPath(state.library.selected)
           or "No preset selected."
         ImGui.Spacing()
         ImGui.PushItemWidth(-1)

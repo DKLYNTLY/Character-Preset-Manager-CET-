@@ -15,7 +15,7 @@ local overlayRequestPath = CONFIG_DIR .. "/CET Overlay Request.txt"
 local overlayResultPath = CONFIG_DIR .. "/CET Overlay Result.txt"
 local overlayRequestCounter = 0
 local overlayRequest = nil
-local overlayFallback = "CET did not open. Press your CET binding to show Character Preset Manager."
+local overlayFallback = "CET did not open. Press your CET binding to show V's Preset Manager."
 local bridgeCall
 
 local function writeOverlayRequest(id, action)
@@ -268,13 +268,13 @@ state.app.windowOpen = true
       state.ui.openSections.load = true
       state.ui.scrollToLoadRequested = true
     end
-    if state.app.overlayOpen then return "status", "Character Preset Manager is open in CET." end
-    if overlayRequest then return "status", "Opening Character Preset Manager in CET..." end
+    if state.app.overlayOpen then return "status", "V's Preset Manager is open in CET." end
+    if overlayRequest then return "status", "Opening V's Preset Manager in CET..." end
     overlayRequestCounter = overlayRequestCounter + 1
     local id = tostring(os.time()) .. "-" .. tostring(overlayRequestCounter)
     if not writeOverlayRequest(id, "open") then return "error", overlayFallback end
     overlayRequest = { id = id, elapsed = 0 }
-    return "status", "Opening Character Preset Manager in CET..."
+    return "status", "Opening V's Preset Manager in CET..."
   end,
 }
 local function handleNativeRequest(action, payload)

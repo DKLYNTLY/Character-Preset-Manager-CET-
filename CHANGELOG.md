@@ -5,9 +5,9 @@ was then, including controls and paths that may have changed. Use the README
 for current steps.
 
 <details open>
-<summary><strong>Unreleased</strong></summary>
+<summary><strong>Latest release - 4.1.1</strong></summary>
 
-## Unreleased
+## 4.1.1
 
 - Both menus now show which preset **Confirm Overwrite** will replace. A name that differs only by letter case matches the existing preset in the same folder.
 - Added a **Minimize** control to the in-game panel, plus a scrollbar for presets, save locations, and recovery history.
@@ -16,11 +16,17 @@ for current steps.
 - The in-game panel remembers whether it was minimized, and its layout is regrouped into search, save, and loaded-preset sections with a short hint when nothing is happening.
 - Saving over a name that differs only by capitalization now switches the preset to the capitalization you typed. Renaming can also change capitalization only.
 - Removed unused in-game panel commands, including one that could overwrite the selected preset without confirmation.
+- The CET window is now called **V's Preset Manager**. When body filtering hides every preset because the editor is closed, the list now says so instead of "No presets saved."
+- The mod's CET folder is now `V’s Preset Manager`, so CET's **Bindings** list shows the new name. Presets in the old `Character Preset Manager (CET)` folder are imported on every start and **Refresh**, the same way ACU presets are, and existing presets are never overwritten. Trash, backups, and settings are copied once, and the old copy is turned off and kept as a backup. Key bindings are saved by folder name, so **Open Full Appearance Editor** needs to be set again.
+- Added an experimental voice switch. CET **Settings → Voice** and the editor's **Voice Tone** selector can change V's voice actor after the game has started. Backing out of the editor puts the original voice back. The switch is on by default.
+- Added an experimental body type switch to CET **Settings → Body Type**. It changes V's body the next time you load a save. It is off by default, asks you to confirm, and is blocked during scenes and fights. If you confirm it while the editor is open, it waits until you leave.
+- The in-game panel's scrollbar responds to clicks and drags on both the bar and the track, and the mouse wheel scrolls the preset list while the pointer is anywhere over the panel.
+- The status box in the in-game panel is taller, so longer messages fit without running into **Save Your Look**. The sections below it moved down into the empty space at the bottom.
 
 </details>
 
-<details open>
-<summary><strong>Latest release - 4.1.0</strong></summary>
+<details>
+<summary><strong>4.1.0</strong></summary>
 
 ## 4.1.0
 

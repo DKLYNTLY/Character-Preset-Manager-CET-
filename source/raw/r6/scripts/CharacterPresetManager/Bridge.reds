@@ -103,4 +103,18 @@ public class NativeBridge extends ScriptableSystem {
   }
   public func IsLuaReady() -> Bool { return this.luaReady && this.protocolVersion == 1; }
   public func IsBusy() -> Bool { return this.busy; }
+
+  private let identitySwitching: Bool;
+
+  public func SetIdentitySwitching(enabled: Bool) -> Void {
+    this.identitySwitching = enabled;
+  }
+
+  public func IdentitySwitchingAllowed() -> Bool {
+    return this.identitySwitching;
+  }
+
+  public func IsLoadBusy() -> Bool {
+    return this.busy;
+  }
 }
